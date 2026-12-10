@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aangan Capital LAP Qualification</title>
+  <style>
+    :root { --ink:#17211b; --paper:#f4f1ea; --green:#176b48; --line:#d8d3c8; --amber:#b36b16; --red:#a23b35; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI", sans-serif; color:var(--ink); background:var(--paper); }
+    header { height:64px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; background:#fff; border-bottom:1px solid var(--line); }
+    header strong { font-size:18px; }
+    main { display:grid; grid-template-columns:320px 1fr; min-height:calc(100vh - 64px); }
+    aside { border-right:1px solid var(--line); background:#ece8df; padding:16px; }
+    section { padding:24px; }
+    .status { display:inline-block; width:8px; height:8px; border-radius:50%; background:#5b9a75; margin-right:8px; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:16px; margin-bottom:12px; }
+    .call { padding:12px; border-bottom:1px solid var(--line); cursor:pointer; }
+    .call:hover { background:#f8f6f1; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+    dt { color:#697069; font-size:12px; margin-bottom:4px; }
+    dd { margin:0; font-weight:600; }
+    .result { font-size:20px; font-weight:700; }
+    @media(max-width:760px){ main{grid-template-columns:1fr;} aside{border-right:0;border-bottom:1px solid var(--line);} .grid{grid-template-columns:1fr;} }
+  </style>
+</head>
+<body>
+<header><strong>Aangan Capital</strong><span><i class="status"></i>Agent service</span></header>
+<main>
+  <aside><h3>Call history</h3><div id="calls">No conversations yet</div></aside>
+  <section>
+    <h2>Conversation detail</h2>
+    <div id="detail" class="card">Select or start a conversation.</div>
+  </section>
+</main>
+<script>
+async function refresh(){
+ const calls=await (await fetch('/api/conversations')).json();
+ const el=document.getElementById('calls');
+ el.innerHTML=calls.length?calls.map(c=>`<div class="call" onclick='show(${JSON.stringify(c).replaceAll("&#39;", "'")})'><b>${c.customer_name}</b><br><small>${c.stage} · ${c.eligibility_status}</small></div>`).join(''):'No conversations yet';
+}
+function show(c){
+ const answers=Object.entries(c.answers).map(([k,v])=>`<div><dt>${k.replaceAll('_',' ')}</dt><dd>${v}</dd></div>`).join('')||'<div>No answers captured</div>';
+ document.getElementById('detail').innerHTML=`<div class="grid"><div><dt>Customer</dt><dd>${c.customer_name}</dd></div><div><dt>Stage</dt><dd>${c.stage}</dd></div><div><dt>Verification</dt><dd>${c.customer_verified?'Verified':'Pending'}</dd></div><div><dt>Result</dt><dd class="result">${c.eligibility_status}</dd></div></div><h3>Eligibility data</h3><div class="grid">${answers}</div><h3>Missing</h3><p>${c.missing.join(', ')||'None'}</p><h3>Handoff</h3><p>${c.final_handoff_permitted?'Permitted':'Blocked'}</p>`;
+}
+refresh(); setInterval(refresh,3000);
+</script>
+</body>
+</html>
