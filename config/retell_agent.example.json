@@ -1,0 +1,11 @@
+{
+  "agent_name": "Aangan Capital LAP Qualification Agent",
+  "voice": "professional_indian_english_hindi",
+  "llm": "gemini",
+  "language": "{{language_to_speak}}",
+  "response_speed": "fast",
+  "interruption_sensitivity": "high",
+  "end_call_after_silence_ms": 18000,
+  "custom_llm_webhook": "{{PUBLIC_BASE_URL}}/retell/webhook",
+  "instructions_file": "docs/SYSTEM_PROMPT.md"
+}
